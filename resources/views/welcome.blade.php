@@ -1,18 +1,13 @@
-<!DOCTYPE html>
-<html lang="en">
+@extends('partials.layout')
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-    @vite('resources/css/app.css')
-</head>
-
-<body>
-    <a href="/buttons">BUttons</a>
-    <div class="container mx-auto">
-        <div class="bg-blue-500 w-50 h-50"></div>
+@section('content')
+    <div class="my-4">
+        {{ $posts->links() }}
     </div>
-</body>
 
-</html>
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+        @foreach ($posts as $post)
+            @include('partials.post-card')
+        @endforeach
+    </div>
+@endsection
