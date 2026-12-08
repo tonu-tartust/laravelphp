@@ -7,7 +7,10 @@ function createNumberedPosts(int $count): void
 {
     Post::factory()
         ->count($count)
-        ->sequence(fn (Sequence $sequence): array => ['title' => sprintf('Post number %03d', $sequence->index + 1)])
+        ->sequence(fn (Sequence $sequence): array => [
+            'title' => sprintf('Post number %03d', $sequence->index + 1),
+            'created_at' => now()->subDay()->addMinutes($sequence->index),
+        ])
         ->create();
 }
 
@@ -18,8 +21,8 @@ test('home page shows twenty posts and a daisyui pagination menu', function () {
 
     $response
         ->assertOk()
-        ->assertSee('Post number 020')
-        ->assertDontSee('Post number 021')
+        ->assertSeeInOrder(['Post number 021', 'Post number 002'])
+        ->assertDontSee('Post number 001')
         ->assertSee('<span class="join-item btn btn-primary" aria-current="page">1</span>', false)
         ->assertSee('rel="next" class="join-item btn"', false);
 });
@@ -31,8 +34,8 @@ test('second page shows the remaining posts and marks itself as current', functi
 
     $response
         ->assertOk()
-        ->assertSee('Post number 021')
-        ->assertDontSee('Post number 020')
+        ->assertSee('Post number 001')
+        ->assertDontSee('Post number 002')
         ->assertSee('<span class="join-item btn btn-primary" aria-current="page">2</span>', false)
         ->assertSee('rel="prev" class="join-item btn"', false)
         ->assertDontSee('rel="next"', false);
